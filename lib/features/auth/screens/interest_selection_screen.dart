@@ -3,9 +3,9 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/constants.dart';
 
 class InterestSelectionScreen extends StatefulWidget {
-  final String cefrLevel;
+  final Map<String, dynamic> registrationData;
 
-  const InterestSelectionScreen({super.key, required this.cefrLevel});
+  const InterestSelectionScreen({super.key, required this.registrationData});
 
   @override
   State<InterestSelectionScreen> createState() => _InterestSelectionScreenState();
@@ -25,12 +25,12 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
             children: [
               const SizedBox(height: 24),
               Text(
-                'What do you like to read?',
+                'Ne okumayı seversin?',
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 8),
               Text(
-                'Pick at least 2 topics.',
+                'En az 1 konu seç.',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 32),
@@ -44,11 +44,8 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
                     selected: isSelected,
                     onSelected: (val) {
                       setState(() {
-                        if (val) {
-                          _selected.add(topic);
-                        } else {
-                          _selected.remove(topic);
-                        }
+                        if (val) _selected.add(topic);
+                        else _selected.remove(topic);
                       });
                     },
                   );
@@ -58,13 +55,13 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _selected.length >= 2
-                      ? () => context.go('/login', extra: {
-                            'level': widget.cefrLevel,
+                  onPressed: _selected.isNotEmpty
+                      ? () => context.go('/reading-goal', extra: {
+                            ...widget.registrationData,
                             'interests': _selected.toList(),
                           })
                       : null,
-                  child: const Text('Continue'),
+                  child: const Text('Devam Et'),
                 ),
               ),
             ],

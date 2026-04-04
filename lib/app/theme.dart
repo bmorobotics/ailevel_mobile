@@ -89,10 +89,8 @@ class AppTheme {
       colorScheme: ColorScheme.dark(
         primary: primary,
         secondary: secondary,
-        background: background,
         surface: surface,
-        surfaceVariant: surfaceVariant,
-        onBackground: onBackground,
+        surfaceContainerHighest: surfaceVariant,
         onSurface: onSurface,
         error: error,
       ),
@@ -110,7 +108,7 @@ class AppTheme {
         ),
         iconTheme: const IconThemeData(color: onBackground),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -127,7 +125,7 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: surfaceVariant,
-        selectedColor: primary.withOpacity(0.25),
+        selectedColor: primary.withValues(alpha: 0.25),
         labelStyle: GoogleFonts.inter(fontSize: 13, color: onSurface),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         shape: RoundedRectangleBorder(
@@ -172,7 +170,7 @@ class AppTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.white.withOpacity(0.08)),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -190,7 +188,7 @@ class AppTheme {
         labelStyle: GoogleFonts.inter(color: onSurfaceVariant, fontSize: 14),
       ),
       dividerTheme: DividerThemeData(
-        color: Colors.white.withOpacity(0.08),
+        color: Colors.white.withValues(alpha: 0.08),
         thickness: 1,
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(

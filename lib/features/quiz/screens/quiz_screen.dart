@@ -110,9 +110,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                         Color? tileColor;
                         if (_answered) {
                           if (i == correctAnswer) {
-                            tileColor = Colors.green.withOpacity(0.2);
+                            tileColor = Colors.green.withValues(alpha: 0.2);
                           } else if (i == _selectedAnswer) {
-                            tileColor = Colors.red.withOpacity(0.2);
+                            tileColor = Colors.red.withValues(alpha: 0.2);
                           }
                         }
                         return Padding(

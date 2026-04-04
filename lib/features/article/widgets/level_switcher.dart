@@ -38,7 +38,7 @@ class LevelSwitcher extends StatelessWidget {
                   color: isSelected ? color : Colors.transparent,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: isAvailable ? color : color.withOpacity(0.3),
+                    color: isAvailable ? color : color.withValues(alpha: 0.3),
                   ),
                 ),
                 child: isAvailable
@@ -56,7 +56,7 @@ class LevelSwitcher extends StatelessWidget {
                           Text(
                             level,
                             style: TextStyle(
-                              color: color.withOpacity(0.4),
+                              color: color.withValues(alpha: 0.4),
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             ),
@@ -67,7 +67,7 @@ class LevelSwitcher extends StatelessWidget {
                             height: 10,
                             child: CircularProgressIndicator(
                               strokeWidth: 1.5,
-                              color: color.withOpacity(0.4),
+                              color: color.withValues(alpha: 0.4),
                             ),
                           ),
                         ],

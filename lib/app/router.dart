@@ -5,14 +5,19 @@ import '../features/auth/screens/splash_screen.dart';
 import '../features/auth/screens/onboarding_screen.dart';
 import '../features/auth/screens/level_selection_screen.dart';
 import '../features/auth/screens/interest_selection_screen.dart';
+import '../features/auth/screens/reading_goal_screen.dart';
 import '../features/auth/screens/login_screen.dart';
+import '../features/auth/screens/email_login_screen.dart';
+import '../features/auth/screens/register_screen.dart';
 import '../features/feed/screens/home_feed_screen.dart';
 import '../features/article/screens/article_detail_screen.dart';
 import '../features/quiz/screens/quiz_screen.dart';
 import '../features/profile/screens/profile_screen.dart';
+import '../features/settings/screens/api_config_screen.dart';
+import '../features/settings/screens/settings_screen.dart';
 import '../shared/services/auth_service.dart';
+import '../shared/services/api_config_service.dart';
 
-// Bottom navigation shell scaffold
 class _AppShell extends StatelessWidget {
   const _AppShell({required this.navigationShell});
   final StatefulNavigationShell navigationShell;
@@ -36,7 +41,7 @@ class _AppShell extends StatelessWidget {
           BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),
             activeIcon: Icon(Icons.person),
-            label: 'Profile',
+            label: 'Profil',
           ),
         ],
       ),
@@ -44,7 +49,6 @@ class _AppShell extends StatelessWidget {
   }
 }
 
-// Placeholder for LevelCompareScreen until implemented
 class LevelCompareScreen extends StatelessWidget {
   const LevelCompareScreen({super.key, required this.articleId});
   final String articleId;
@@ -52,8 +56,8 @@ class LevelCompareScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Level Compare')),
-      body: Center(child: Text('Compare levels for article $articleId')),
+      appBar: AppBar(title: const Text('Seviyeleri Karşılaştır')),
+      body: Center(child: Text('Article: $articleId')),
     );
   }
 }
@@ -65,96 +69,102 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     debugLogDiagnostics: false,
     redirect: (context, state) async {
-      final isLoggedIn = await authService.isLoggedIn();
       final location = state.matchedLocation;
 
-      // Public routes that don't require authentication
-      const publicRoutes = ['/', '/onboarding', '/level-select', '/interests', '/login'];
+      // API config kontrolü
+      if (location != '/api-config') {
+        final isConfigured = await ref.read(apiConfigServiceProvider).isConfigured;
+        if (!isConfigured) return '/api-config';
+      }
+
+      final isLoggedIn = await authService.isLoggedIn;
+
+      const publicRoutes = [
+        '/', '/onboarding', '/login', '/email-login', '/register',
+        '/level-select', '/interest-selection', '/reading-goal',
+        '/forgot-password', '/api-config',
+      ];
       final isPublicRoute = publicRoutes.contains(location);
 
-      if (!isLoggedIn && !isPublicRoute) {
-        return '/login';
-      }
-      if (isLoggedIn && location == '/login') {
-        return '/home';
-      }
+      if (!isLoggedIn && !isPublicRoute) return '/login';
+      if (isLoggedIn && (location == '/login' || location == '/email-login')) return '/home';
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const SplashScreen(),
-      ),
-      GoRoute(
-        path: '/onboarding',
-        builder: (context, state) => const OnboardingScreen(),
-      ),
+      // ── Config ───────────────────────────────────────────────────────────
+      GoRoute(path: '/api-config', builder: (_, __) => const ApiConfigScreen()),
+
+      // ── Auth ─────────────────────────────────────────────────────────────
+      GoRoute(path: '/', builder: (_, __) => const SplashScreen()),
+      GoRoute(path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
+      GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
+      GoRoute(path: '/email-login', builder: (_, __) => const EmailLoginScreen()),
+      GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
+      GoRoute(path: '/forgot-password', builder: (_, __) => const ForgotPasswordScreen()),
+
       GoRoute(
         path: '/level-select',
-        builder: (context, state) => const LevelSelectionScreen(),
+        builder: (_, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return LevelSelectionScreen(registrationData: extra);
+        },
       ),
       GoRoute(
-        path: '/interests',
-        builder: (context, state) => const InterestSelectionScreen(),
+        path: '/interest-selection',
+        builder: (_, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return InterestSelectionScreen(registrationData: extra);
+        },
       ),
       GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
+        path: '/reading-goal',
+        builder: (_, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return ReadingGoalScreen(registrationData: extra);
+        },
       ),
+
+      // ── Settings (unauthenticated-accessible subpages) ───────────────────
+      GoRoute(path: '/settings/change-password', builder: (_, __) => const ChangePasswordScreen()),
+      GoRoute(path: '/settings/notification', builder: (_, __) => const NotificationSettingsScreen()),
+      GoRoute(path: '/settings/reading-goal', builder: (_, __) => const ReadingGoalSettingsScreen()),
+      GoRoute(path: '/settings/interests', builder: (_, __) => const InterestSettingsScreen()),
+
+      // ── Main app shell ───────────────────────────────────────────────────
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            _AppShell(navigationShell: navigationShell),
+        builder: (_, __, shell) => _AppShell(navigationShell: shell),
         branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/home',
-                builder: (context, state) => const HomeFeedScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'article/:id',
-                    builder: (context, state) => ArticleDetailScreen(
-                      articleId: state.pathParameters['id']!,
-                    ),
-                    routes: [
-                      GoRoute(
-                        path: 'quiz',
-                        builder: (context, state) => QuizScreen(
-                          articleId: state.pathParameters['id']!,
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'compare',
-                        builder: (context, state) => LevelCompareScreen(
-                          articleId: state.pathParameters['id']!,
-                        ),
-                      ),
-                    ],
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/home',
+              builder: (_, __) => const HomeFeedScreen(),
+              routes: [
+                GoRoute(
+                  path: 'article/:id',
+                  builder: (_, state) => ArticleDetailScreen(
+                    articleId: state.pathParameters['id']!,
+                    initialLevel: 'B1',
                   ),
-                  GoRoute(
-                    path: 'quiz/:articleId',
-                    builder: (context, state) => QuizScreen(
-                      articleId: state.pathParameters['articleId']!,
+                  routes: [
+                    GoRoute(
+                      path: 'quiz',
+                      builder: (_, state) =>
+                          QuizScreen(articleId: state.pathParameters['id']!),
                     ),
-                  ),
-                  GoRoute(
-                    path: 'compare/:id',
-                    builder: (context, state) => LevelCompareScreen(
-                      articleId: state.pathParameters['id']!,
+                    GoRoute(
+                      path: 'compare',
+                      builder: (_, state) =>
+                          LevelCompareScreen(articleId: state.pathParameters['id']!),
                     ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/home/profile',
-                builder: (context, state) => const ProfileScreen(),
-              ),
-            ],
-          ),
+                  ],
+                ),
+                GoRoute(path: 'settings', builder: (_, __) => const SettingsScreen()),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/home/profile', builder: (_, __) => const ProfileScreen()),
+          ]),
         ],
       ),
     ],
@@ -165,10 +175,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           children: [
             const Icon(Icons.error_outline, size: 64, color: Colors.red),
             const SizedBox(height: 16),
-            Text('Page not found: ${state.error}'),
+            Text('Sayfa bulunamadı: ${state.error}'),
             TextButton(
               onPressed: () => context.go('/'),
-              child: const Text('Go Home'),
+              child: const Text('Ana Sayfaya Dön'),
             ),
           ],
         ),

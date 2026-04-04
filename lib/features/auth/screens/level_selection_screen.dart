@@ -4,7 +4,8 @@ import '../../../shared/constants.dart';
 import '../../../app/theme.dart';
 
 class LevelSelectionScreen extends StatefulWidget {
-  const LevelSelectionScreen({super.key});
+  final Map<String, dynamic> registrationData;
+  const LevelSelectionScreen({super.key, this.registrationData = const {}});
 
   @override
   State<LevelSelectionScreen> createState() => _LevelSelectionScreenState();
@@ -59,7 +60,7 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen> {
                           width: _selected == level ? 2 : 1,
                         ),
                         color: _selected == level
-                            ? AppTheme.levelColors[level]!.withOpacity(0.1)
+                            ? AppTheme.levelColors[level]!.withValues(alpha: 0.1)
                             : null,
                       ),
                       child: Row(
@@ -106,7 +107,7 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen> {
                       ? null
                       : () => context.go(
                             '/interest-selection',
-                            extra: {'level': _selected},
+                            extra: {...widget.registrationData, 'level': _selected},
                           ),
                   child: const Text('Continue'),
                 ),
